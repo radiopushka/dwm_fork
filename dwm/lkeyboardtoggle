@@ -1,0 +1,18 @@
+#!/bin/bash
+OUTFILE="/tmp/.inputmethods"
+if ! [ -f $OUTFILE ]; then
+  touch $OUTFILE
+  echo "en" >$OUTFILE
+fi
+CURRENT_INPUT_METHOD=$(cat $OUTFILE)
+
+if [ $CURRENT_INPUT_METHOD == "ru" ]; then
+  setxkbmap -model pc104 -layout us
+  echo "en" >$OUTFILE
+  exit 0
+fi
+if [ $CURRENT_INPUT_METHOD == "en" ]; then
+  setxkbmap -model pc104 -layout ru -variant phonetic_winkeys
+  echo "ru" >$OUTFILE
+  exit 0
+fi

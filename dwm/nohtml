@@ -1,0 +1,4 @@
+#!/bin/bash
+DATA=$(xclip -o)
+OUT=$(echo $DATA |sed "s/=\"[^\"]*\"//g" | sed "s/<[^>]*>//g" | sed "s/&[^&]*;//g"|sed "s/ \+ //g" | awk 1 ORS=' ')
+echo $OUT | xclip -selection clipboard

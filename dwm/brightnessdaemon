@@ -1,0 +1,42 @@
+#!/bin/bash
+
+BASE_PATH="/sys/class/backlight/intel_backlight/"
+
+term="null"
+
+mkdir -p /usr/share/brightness/
+
+echo "" >/usr/share/brightness/control
+
+chmod a+rw /usr/share/brightness/control
+
+current=$(cat "$BASE_PATH/brightness")
+max=$(cat "$BASE_PATH/max_brightness")
+
+echo "current brightness setting: $current"
+echo "max brightness supported: $max"
+
+if [ $current -gt $max ]; then
+  echo "data error"
+  exit
+fi
+
+sum=$(($max + $current))
+echo $sum
+
+while [ term != "exit" ]; do
+
+  inotifywait -qq -e close_write /usr/share/brightness/control
+  term=$(cat "/usr/share/brightness/control")
+  current=$(($current + $term))
+
+  if [ $current -lt 0 ]; then
+    current=0
+  fi
+
+  if [ $current -gt $max ]; then
+    current=$max
+  fi
+
+  echo $current >"$BASE_PATH/brightness"
+done
